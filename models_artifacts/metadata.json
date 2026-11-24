@@ -1,0 +1,58 @@
+{
+  "project": {
+    "name": "FraudGuard-ML",
+    "version": "1.0.0",
+    "description": "End-to-End Enterprise Fraud Detection System with Real-Time Inference and Monitoring"
+  },
+  "trained_at": "2026-11-23T16:29:57.065175",
+  "model_name": "random_forest",
+  "hyperparameters": {
+    "n_estimators": 100,
+    "max_depth": 12,
+    "class_weight": "balanced",
+    "n_jobs": 1,
+    "random_state": 42
+  },
+  "cv_results": {
+    "hist_gradient_boosting": {
+      "mean_pr_auc": 0.9967,
+      "std": 0.0017
+    },
+    "random_forest": {
+      "mean_pr_auc": 0.9997,
+      "std": 0.0002
+    },
+    "logistic_regression": {
+      "mean_pr_auc": 0.9992,
+      "std": 0.0013
+    }
+  },
+  "optimal_threshold": 0.28,
+  "primary_metric": "pr_auc",
+  "test_pr_auc": 1.0,
+  "test_roc_auc": 1.0,
+  "test_f1": 1.0,
+  "feature_count": 49,
+  "risk_tiers": {
+    "low": {
+      "max_threshold": 0.25,
+      "action": "APPROVE",
+      "color": "#28a745"
+    },
+    "medium": {
+      "max_threshold": 0.6,
+      "action": "STEP_UP_AUTH_2FA",
+      "color": "#ffc107"
+    },
+    "high": {
+      "max_threshold": 0.82,
+      "action": "MANUAL_REVIEW",
+      "color": "#fd7e14"
+    },
+    "critical": {
+      "max_threshold": 1.0,
+      "action": "DECLINE_AND_LOCK",
+      "color": "#dc3545"
+    }
+  }
+}

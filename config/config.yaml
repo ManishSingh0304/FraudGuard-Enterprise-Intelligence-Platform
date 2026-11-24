@@ -1,0 +1,123 @@
+project:
+  name: "FraudGuard-ML"
+  version: "1.0.0"
+  description: "End-to-End Enterprise Fraud Detection System with Real-Time Inference and Monitoring"
+
+paths:
+  raw_data: "data/raw/transactions.csv"
+  processed_train_data: "data/processed/train.csv"
+  processed_test_data: "data/processed/test.csv"
+  model_artifact: "models_artifacts/best_model.joblib"
+  preprocessor_artifact: "models_artifacts/preprocessor.joblib"
+  metadata_artifact: "models_artifacts/metadata.json"
+  metrics_artifact: "models_artifacts/metrics.json"
+
+data_generation:
+  num_samples: 30000
+  fraud_ratio: 0.025 # 2.5% fraud rate (realistic financial imbalance)
+  random_seed: 42
+
+data_split:
+  test_size: 0.20
+  stratify: true
+  random_seed: 42
+
+features:
+  id_column: "transaction_id"
+  target: "is_fraud"
+  
+  raw_numerical:
+    - "amount"
+    - "account_balance_before"
+    - "account_age_days"
+    - "distance_from_home"
+    - "device_trust_score"
+    - "failed_attempts_last_24h"
+
+  raw_categorical:
+    - "transaction_type"
+    - "merchant_category"
+    - "channel"
+    - "location_country"
+    - "customer_home_country"
+
+  engineered_features:
+    - "hour_of_day"
+    - "day_of_week"
+    - "is_weekend"
+    - "is_night_time"
+    - "is_foreign_transaction"
+    - "balance_impact_ratio"
+    - "amount_to_age_ratio"
+    - "risk_velocity_score"
+    - "high_risk_merchant"
+
+models:
+  primary: "hist_gradient_boosting"
+  candidates:
+    hist_gradient_boosting:
+      learning_rate: 0.08
+      max_iter: 150
+      max_leaf_nodes: 31
+      class_weight: "balanced"
+      random_state: 42
+      l2_regularization: 1.0
+
+    random_forest:
+      n_estimators: 100
+      max_depth: 12
+      class_weight: "balanced"
+      n_jobs: 1
+      random_state: 42
+
+    logistic_regression:
+      C: 0.8
+      max_iter: 1000
+      class_weight: "balanced"
+      solver: "lbfgs"
+      random_state: 42
+
+evaluation:
+  primary_metric: "pr_auc" # Crucial for high-class imbalance
+  metrics_to_track:
+    - "roc_auc"
+    - "pr_auc"
+    - "precision"
+    - "recall"
+    - "f1_score"
+    - "brier_score"
+    - "net_financial_savings"
+
+threshold_tuning:
+  method: "f1_optimal" # f1_optimal or cost_sensitive
+  cost_matrix:
+    avg_fraud_loss: 450.0       # Average dollar loss per undetected fraud (False Negative)
+    investigation_cost: 15.0    # Operational friction/investigation cost per False Positive
+    fraud_recovery_rate: 0.90   # Fraction of fraud loss prevented when caught
+
+risk_tiers:
+  low:
+    max_threshold: 0.25
+    action: "APPROVE"
+    color: "#28a745"
+  medium:
+    max_threshold: 0.60
+    action: "STEP_UP_AUTH_2FA"
+    color: "#ffc107"
+  high:
+    max_threshold: 0.82
+    action: "MANUAL_REVIEW"
+    color: "#fd7e14"
+  critical:
+    max_threshold: 1.00
+    action: "DECLINE_AND_LOCK"
+    color: "#dc3545"
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  title: "FraudGuard Detection API"
+  version: "1.0.0"
+
+dashboard:
+  port: 8501
