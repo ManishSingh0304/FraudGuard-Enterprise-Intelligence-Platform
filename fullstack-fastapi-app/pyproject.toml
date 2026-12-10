@@ -1,0 +1,11 @@
+[project]
+name = "pulseboard"
+version = "1.0.0"
+description = "Fullstack Python SaaS application built with FastAPI, SQLAlchemy 2.0, Jinja2, and full deployment."
+readme = "README.md"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-v --tb=short"

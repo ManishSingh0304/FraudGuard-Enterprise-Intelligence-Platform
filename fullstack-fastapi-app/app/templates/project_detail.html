@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }} — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <a href="/" class="text-xs font-medium text-indigo-400 hover:text-indigo-300">← Back to Workspace</a>
+      <div class="mt-2 flex items-center gap-3">
+        <span class="h-3.5 w-3.5 rounded-full" style="background-color: {{ project.color }}"></span>
+        <h1 class="text-2xl font-bold text-white">{{ project.name }}</h1>
+      </div>
+      <p class="mt-1 text-sm text-slate-400">{{ project.description or 'No description provided.' }}</p>
+    </div>
+    <button id="open-task-modal-btn" type="button" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 transition">
+      + Add Task
+    </button>
+  </div>
+
+  <!-- 3-Column Kanban Board -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+    {% for col_status, col_label in [('todo', 'To Do'), ('in_progress', 'In Progress'), ('done', 'Done')] %}
+    {% set col_tasks = project.tasks|selectattr('status', 'equalto', col_status)|list %}
+    <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 space-y-3">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+        <h2 class="text-sm font-semibold text-slate-200">{{ col_label }}</h2>
+        <span class="rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-400">{{ col_tasks|length }}</span>
+      </div>
+
+      {% for task in col_tasks %}
+      <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-4 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <h3 class="text-sm font-medium text-white">{{ task.title }}</h3>
+          <span class="rounded-full px-2 py-0.5 text-[10px] font-medium capitalize shrink-0
+            {% if task.priority == 'critical' %}bg-rose-500/15 text-rose-300
+            {% elif task.priority == 'high' %}bg-amber-500/15 text-amber-300
+            {% else %}bg-slate-800 text-slate-300{% endif %}">
+            {{ task.priority }}
+          </span>
+        </div>
+        {% if task.description %}
+        <p class="text-xs text-slate-400">{{ task.description }}</p>
+        {% endif %}
+        <div class="flex items-center justify-between pt-2 border-t border-slate-900">
+          <select data-task-status="{{ task.id }}" class="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-slate-200">
+            <option value="todo" {{ 'selected' if task.status == 'todo' else '' }}>To do</option>
+            <option value="in_progress" {{ 'selected' if task.status == 'in_progress' else '' }}>In progress</option>
+            <option value="done" {{ 'selected' if task.status == 'done' else '' }}>Done</option>
+          </select>
+          <button type="button" data-delete-task="{{ task.id }}" class="text-xs text-slate-500 hover:text-rose-400">Delete</button>
+        </div>
+      </div>
+      {% else %}
+      <p class="py-6 text-center text-xs text-slate-500">No tasks in {{ col_label }}</p>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Add Task Modal -->
+<div id="task-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+  <div class="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-semibold text-white">Add Task to {{ project.name }}</h3>
+      <button type="button" data-close-modal="task-modal" class="text-slate-400 hover:text-white">✕</button>
+    </div>
+    <form id="create-task-form" class="space-y-4">
+      <input type="hidden" name="project_id" value="{{ project.id }}" />
+      <div>
+        <label class="block text-xs font-medium text-slate-300 mb-1">Task title</label>
+        <input name="title" type="text" required minlength="2" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-300 mb-1">Description</label>
+        <textarea name="description" rows="2" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"></textarea>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Priority</label>
+          <select name="priority" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+            <option value="critical">Critical</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Due date</label>
+          <input name="due_date" type="date" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close-modal="task-modal" class="rounded-xl border border-slate-700 px-4 py-2 text-xs font-medium text-slate-300">Cancel</button>
+        <button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500">Add Task</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

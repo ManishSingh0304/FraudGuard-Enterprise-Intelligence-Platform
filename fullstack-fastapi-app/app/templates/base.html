@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950 text-slate-100 antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body class="min-h-full flex flex-col bg-slate-950 text-slate-100">
+  {% if user %}
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-6">
+        <a href="/" class="flex items-center gap-2.5 font-semibold tracking-tight text-white">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold shadow-lg shadow-indigo-500/30">P</span>
+          <span>{{ app_name }}</span>
+          <span class="hidden sm:inline-block rounded-full border border-slate-700 bg-slate-900 px-2 py-0.5 text-[11px] font-medium text-slate-400">v{{ app_version }}</span>
+        </a>
+        <nav class="hidden md:flex items-center gap-1 text-sm">
+          <a href="/" class="rounded-lg px-3 py-1.5 font-medium transition {{ 'bg-slate-800 text-white' if active_nav == 'dashboard' else 'text-slate-400 hover:text-white hover:bg-slate-900' }}">Workspace</a>
+          <a href="/docs" target="_blank" class="rounded-lg px-3 py-1.5 font-medium text-slate-400 hover:text-white hover:bg-slate-900 transition">API Docs</a>
+          <a href="/health" target="_blank" class="rounded-lg px-3 py-1.5 font-medium text-slate-400 hover:text-white hover:bg-slate-900 transition">Health</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex flex-col text-right">
+          <span class="text-sm font-medium text-slate-200">{{ user.full_name }}</span>
+          <span class="text-xs text-slate-400">{{ user.email }}</span>
+        </div>
+        <button id="logout-btn" type="button" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 transition">
+          Sign out
+        </button>
+      </div>
+    </div>
+  </header>
+  {% endif %}
+
+  <main class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script src="/static/js/app.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
