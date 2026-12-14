@@ -1,1 +1,0 @@
-"""PulseBoard Fullstack FastAPI Application."""

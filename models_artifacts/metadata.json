@@ -4,7 +4,7 @@
     "version": "1.0.0",
     "description": "End-to-End Enterprise Fraud Detection System with Real-Time Inference and Monitoring"
   },
-  "trained_at": "2026-11-23T16:29:57.065175",
+  "trained_at": "2026-12-14T00:24:05.888353",
   "model_name": "random_forest",
   "hyperparameters": {
     "n_estimators": 100,
@@ -15,19 +15,19 @@
   },
   "cv_results": {
     "hist_gradient_boosting": {
-      "mean_pr_auc": 0.9967,
-      "std": 0.0017
+      "mean_pr_auc": 0.9971,
+      "std": 0.0021
     },
     "random_forest": {
       "mean_pr_auc": 0.9997,
-      "std": 0.0002
+      "std": 0.0003
     },
     "logistic_regression": {
-      "mean_pr_auc": 0.9992,
-      "std": 0.0013
+      "mean_pr_auc": 0.9989,
+      "std": 0.0017
     }
   },
-  "optimal_threshold": 0.28,
+  "optimal_threshold": 0.3,
   "primary_metric": "pr_auc",
   "test_pr_auc": 1.0,
   "test_roc_auc": 1.0,
